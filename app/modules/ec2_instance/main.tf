@@ -1,0 +1,91 @@
+locals {
+  selected_ami_id   = var.ami_id != null ? var.ami_id : data.aws_ssm_parameter.ubuntu[0].value
+  instance_key_name = var.ssh_public_key != null ? aws_key_pair.this[0].key_name : var.ssh_key_name
+  public_ip         = var.create_eip ? aws_eip.this[0].public_ip : aws_instance.this.public_ip
+}
+
+data "aws_ssm_parameter" "ubuntu" {
+  count = var.ami_id == null ? 1 : 0
+
+  name = var.ubuntu_ami_ssm_parameter
+}
+
+resource "aws_key_pair" "this" {
+  count = var.ssh_public_key != null ? 1 : 0
+
+  key_name   = coalesce(var.ssh_key_name, "${var.name_prefix}-ssh")
+  public_key = var.ssh_public_key
+
+  tags = merge(var.tags, {
+    Name = coalesce(var.ssh_key_name, "${var.name_prefix}-ssh")
+  })
+}
+
+resource "aws_security_group" "instance" {
+  name        = "${var.name_prefix}-instance-sg"
+  description = "Allow ALB and optional SSH traffic to the EC2 instance"
+  vpc_id      = var.vpc_id
+
+  ingress {
+    description     = "Application from ALB"
+    from_port       = var.app_port
+    to_port         = var.app_port
+    protocol        = "tcp"
+    security_groups = [var.alb_security_group_id]
+  }
+
+  egress {
+    description = "All outbound"
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = merge(var.tags, {
+    Name = "${var.name_prefix}-instance-sg"
+  })
+}
+
+resource "aws_security_group_rule" "ssh" {
+  for_each = toset(var.allowed_ssh_cidrs)
+
+  type              = "ingress"
+  description       = "SSH from ${each.value}"
+  from_port         = 22
+  to_port           = 22
+  protocol          = "tcp"
+  cidr_blocks       = [each.value]
+  security_group_id = aws_security_group.instance.id
+}
+
+resource "aws_instance" "this" {
+  ami                         = local.selected_ami_id
+  instance_type               = var.instance_type
+  subnet_id                   = var.subnet_id
+  vpc_security_group_ids      = [aws_security_group.instance.id]
+  key_name                    = local.instance_key_name
+  associate_public_ip_address = var.subnet_tier == "public" ? var.associate_public_ip : false
+  user_data                   = var.user_data
+
+  root_block_device {
+    volume_size = var.root_volume_size
+    volume_type = "gp3"
+    encrypted   = true
+  }
+
+  tags = merge(var.tags, {
+    Name = "${var.name_prefix}-instance"
+  })
+}
+
+resource "aws_eip" "this" {
+  count = var.create_eip ? 1 : 0
+
+  domain   = "vpc"
+  instance = aws_instance.this.id
+
+  tags = merge(var.tags, {
+    Name = "${var.name_prefix}-eip"
+  })
+}

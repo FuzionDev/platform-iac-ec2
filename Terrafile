@@ -1,0 +1,2 @@
+# Local modules live under app/modules and stacks live under app/stacks.
+# Add external Terraform modules here if this project starts consuming them.
