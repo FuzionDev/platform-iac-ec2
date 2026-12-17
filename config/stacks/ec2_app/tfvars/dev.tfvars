@@ -2,6 +2,6 @@ environment = "dev"
 
 tags = {
   Owner      = "platform"
-  Repository = "platform-iac"
+  Repository = "platform-iac-ec2"
   Env        = "dev"
 }
