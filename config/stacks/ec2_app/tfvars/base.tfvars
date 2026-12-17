@@ -11,7 +11,7 @@ vpc_cidr             = "10.30.0.0/16"
 availability_zones   = []
 public_subnet_cidrs  = ["10.30.0.0/24", "10.30.1.0/24"]
 private_subnet_cidrs = ["10.30.10.0/24", "10.30.11.0/24"]
-enable_nat_gateway   = true
+enable_nat_gateway   = false # turn on if instance_subnet_tier = "private" (about $33 a month)
 single_nat_gateway   = true
 
 instance_type        = "t3.micro"

@@ -41,9 +41,9 @@ variable "private_subnet_cidrs" {
 }
 
 variable "enable_nat_gateway" {
-  description = "Whether private subnets should route outbound traffic through NAT."
+  description = "Whether private subnets get outbound internet through a NAT gateway. Off by default: the instance runs in a public subnet. Turn it on if you set instance_subnet_tier = \"private\"."
   type        = bool
-  default     = true
+  default     = false
 }
 
 variable "single_nat_gateway" {

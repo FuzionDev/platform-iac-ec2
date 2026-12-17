@@ -8,7 +8,7 @@ Prefer plain Terraform without Ruby? See [platform-iac-ec2-terraform](https://gi
 
 The `ec2_app` stack provisions:
 
-- VPC, public/private subnets, Internet Gateway, route tables, and optional NAT.
+- VPC, public/private subnets, Internet Gateway and route tables. A NAT gateway is off by default, since the instance runs in a public subnet; set `enable_nat_gateway = true` if you move it to a private subnet (about $33 a month).
 - ALB security group.
 - Ubuntu EC2 instance security group.
 - Optional SSH key pair creation.
