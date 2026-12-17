@@ -1,0 +1,106 @@
+name: EC2 platform IaC
+
+on:
+  pull_request:
+    paths:
+      - "app/**"
+      - "config/**"
+      - "Gemfile"
+      - "Terrafile"
+      - ".github/workflows/ec2-platform.yml"
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "config/**"
+      - "Gemfile"
+      - "Terrafile"
+      - ".github/workflows/ec2-platform.yml"
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Environment to plan/apply"
+        required: true
+        type: choice
+        options:
+          - dev
+          - prod
+        default: dev
+      apply:
+        description: "Apply the stack after planning"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION || 'us-east-1' }}
+
+jobs:
+  validate:
+    name: Format and build stack ${{ matrix.environment }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: [dev, prod]
+    env:
+      TS_ENV: ${{ matrix.environment }}
+      TS_VERSION_CHECK: "0"
+      RUBYOPT: "-rlogger"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.15.5"
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3.6"
+          bundler-cache: true
+
+      - name: Terraform format check
+        run: terraform fmt -check -recursive app config
+
+      - name: Build Terraspace stack
+        run: bundle exec terraspace build ec2_app
+
+  plan-or-apply:
+    name: Plan or apply ${{ inputs.environment }} stack
+    if: github.event_name == 'workflow_dispatch'
+    needs: validate
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    env:
+      TS_ENV: ${{ inputs.environment }}
+      TS_VERSION_CHECK: "0"
+      RUBYOPT: "-rlogger"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.15.5"
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3.6"
+          bundler-cache: true
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-region: ${{ env.AWS_REGION }}
+          role-to-assume: ${{ vars.AWS_ROLE_TO_ASSUME }}
+          role-session-name: github-actions-platform-iac-ec2-${{ inputs.environment }}
+
+      - name: Plan ${{ inputs.environment }} stack
+        run: bundle exec terraspace plan ec2_app
+
+      - name: Apply ${{ inputs.environment }} stack
+        if: inputs.apply
+        run: bundle exec terraspace up ec2_app -y
