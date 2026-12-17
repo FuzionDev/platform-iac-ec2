@@ -59,9 +59,9 @@ variable "ami_id" {
 }
 
 variable "ubuntu_ami_ssm_parameter" {
-  description = "SSM parameter that resolves to the Ubuntu AMI ID."
+  description = "SSM parameter that resolves to the Ubuntu AMI ID. Defaults to the latest Canonical Ubuntu 24.04 LTS (noble) amd64 image."
   type        = string
-  default     = "/aws/service/canonical/ubuntu/server/22.04/stable/current/amd64/hvm/ebs-gp2/ami-id"
+  default     = "/aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id"
 }
 
 variable "instance_type" {

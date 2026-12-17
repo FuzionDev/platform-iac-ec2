@@ -13,7 +13,7 @@ The `ec2_app` stack provisions:
 - Ubuntu EC2 instance security group.
 - Optional SSH key pair creation.
 - Optional SSH ingress from explicit CIDR blocks.
-- Ubuntu EC2 instance with user-data bootstrap, an encrypted gp3 root volume and IMDSv2 required.
+- Ubuntu 24.04 LTS EC2 instance (latest Canonical AMI from SSM, or your own `ami_id`) with user-data bootstrap, an encrypted gp3 root volume and IMDSv2 required.
 - Instance profile for AWS Systems Manager Session Manager, so shell access does not need port 22.
 - Optional Elastic IP.
 - Instance target group and target attachment.
