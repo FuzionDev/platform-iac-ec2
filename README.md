@@ -95,7 +95,7 @@ To destroy a prod environment, set them to `false` and apply first.
 
 ## CI
 
-`.github/workflows/ec2-platform.yml` runs `terraform fmt -check` and a Terraspace build for dev and prod on every pull request. Plan and apply run on manual dispatch through a GitHub OIDC role: set the repository variable `AWS_ROLE_TO_ASSUME` (and optionally `AWS_REGION`), and add required reviewers to the `prod` environment.
+`.github/workflows/ec2-platform.yml` checks formatting and builds and validates the stack for dev and prod on every pull request. `trivy.yml` runs a report-only Trivy scan whose findings appear in the Security tab. Plan and apply run on manual dispatch through a GitHub OIDC role: set the repository variable `AWS_ROLE_TO_ASSUME` (and optionally `AWS_REGION`), and add required reviewers to the `prod` environment.
 
 ## Validation
 
