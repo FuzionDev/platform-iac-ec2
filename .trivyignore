@@ -1,0 +1,11 @@
+# Findings that are by design in a public web template. Each line says why.
+# Trivy reads this file automatically when it runs from the repository root.
+
+# AWS-0053: the application load balancer is internet-facing on purpose; it is the public entry point.
+AWS-0053
+
+# AWS-0054: the HTTP listener serves traffic only until certificate_arn is set, then redirects to HTTPS.
+AWS-0054
+
+# AWS-0104: security groups allow outbound traffic to any address for image pulls, package installs and AWS APIs.
+AWS-0104

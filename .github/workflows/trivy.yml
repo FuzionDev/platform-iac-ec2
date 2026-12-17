@@ -26,9 +26,11 @@ jobs:
 
       # Report-only for now: findings go to the Security tab and the log
       # without failing the build. Switch --exit-code to 1 once triaged.
+      # It scans the prod configuration (base + prod tfvars), which has the strictest defaults.
+      # By-design findings are listed with reasons in .trivyignore.
       - name: Scan Terraform
         run: |
-          ARGS="--skip-version-check --tf-vars config/stacks/ec2_app/tfvars/base.tfvars --severity CRITICAL,HIGH,MEDIUM --exit-code 0"
+          ARGS="--skip-version-check --tf-vars config/stacks/ec2_app/tfvars/base.tfvars --tf-vars config/stacks/ec2_app/tfvars/prod.tfvars --severity CRITICAL,HIGH,MEDIUM --exit-code 0"
           trivy config $ARGS --format table app/
           trivy config $ARGS --format sarif --output trivy.sarif app/
 

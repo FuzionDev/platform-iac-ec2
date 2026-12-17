@@ -22,6 +22,7 @@ resource "aws_key_pair" "this" {
 }
 
 resource "aws_security_group" "instance" {
+  #checkov:skip=CKV_AWS_382:Outbound to any address is needed for image pulls, package installs and AWS APIs.
   name        = "${var.name_prefix}-instance-sg"
   description = "Allow ALB and optional SSH traffic to the EC2 instance"
   vpc_id      = var.vpc_id
@@ -60,6 +61,7 @@ resource "aws_security_group_rule" "ssh" {
 }
 
 resource "aws_instance" "this" {
+  #checkov:skip=CKV_AWS_88:In the default public-subnet layout the instance can have a public IP; set associate_public_ip = false or use a private subnet to remove it.
   ami                         = local.selected_ami_id
   instance_type               = var.instance_type
   subnet_id                   = var.subnet_id

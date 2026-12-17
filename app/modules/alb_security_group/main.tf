@@ -1,4 +1,6 @@
 resource "aws_security_group" "this" {
+  #checkov:skip=CKV_AWS_260:A public web load balancer must accept HTTP on port 80 (redirected to HTTPS once a certificate is set).
+  #checkov:skip=CKV_AWS_382:Outbound to any address is needed for image pulls, package installs and AWS APIs.
   name        = "${var.name_prefix}-alb-sg"
   description = "Allow public traffic to the application load balancer"
   vpc_id      = var.vpc_id
