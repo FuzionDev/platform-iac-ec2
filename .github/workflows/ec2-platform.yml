@@ -41,7 +41,7 @@ env:
 
 jobs:
   validate:
-    name: Format and build stack ${{ matrix.environment }}
+    name: Format, build and validate ${{ matrix.environment }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -67,6 +67,13 @@ jobs:
 
       - name: Build Terraspace stack
         run: bundle exec terraspace build ec2_app
+
+      - name: Terraform init and validate
+        run: |
+          BUILD_DIR=$(find .terraspace-cache -type d -path "*/${TS_ENV}/stacks/ec2_app" | head -1)
+          test -n "$BUILD_DIR" || { echo "No built stack for $TS_ENV"; exit 1; }
+          terraform -chdir="$BUILD_DIR" init -backend=false -input=false
+          terraform -chdir="$BUILD_DIR" validate
 
   plan-or-apply:
     name: Plan or apply ${{ inputs.environment }} stack
