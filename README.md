@@ -18,7 +18,7 @@ The `ec2_app` stack provisions:
 - Optional Elastic IP.
 - Instance target group and target attachment.
 - Shared ALB with HTTP and optional HTTPS listener, dropping requests with invalid headers.
-- Prod defaults: instance termination protection, detailed monitoring and ALB deletion protection are on when `TS_ENV=prod`.
+- Prod defaults: instance termination protection, detailed monitoring, VPC flow logs and ALB deletion protection are on when `TS_ENV=prod`.
 - Optional Route53 alias record.
 - Connection and ALB outputs.
 
@@ -89,9 +89,14 @@ These settings default to `null`, which means on in `prod` and off everywhere el
 termination_protection  = true   # block terminating the instance through the API
 detailed_monitoring     = true   # one-minute CloudWatch metrics
 alb_deletion_protection = true   # block deleting the load balancer
+enable_flow_logs        = true   # VPC flow logs to CloudWatch
 ```
 
 To destroy a prod environment, set them to `false` and apply first.
+
+VPC flow logs go to the CloudWatch log group `/vpc/<name>-<env>/flow-logs` and are kept for `flow_logs_retention_days` (30 by default). They cost about $0.50 per GB ingested, usually a few dollars a month for a small app.
+
+Findings that are by design in a public web template (internet-facing load balancer, HTTP before a certificate is set, outbound access to any address) are listed with reasons in `.trivyignore`, and Trivy scans the prod configuration.
 
 ## CI
 
