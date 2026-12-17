@@ -14,19 +14,22 @@ locals {
   termination_protection  = coalesce(var.termination_protection, local.is_prod)
   detailed_monitoring     = coalesce(var.detailed_monitoring, local.is_prod)
   alb_deletion_protection = coalesce(var.alb_deletion_protection, local.is_prod)
+  enable_flow_logs        = coalesce(var.enable_flow_logs, local.is_prod)
 }
 
 module "network" {
   source = "../../modules/network"
 
-  name_prefix          = local.name_prefix
-  vpc_cidr             = var.vpc_cidr
-  availability_zones   = var.availability_zones
-  public_subnet_cidrs  = var.public_subnet_cidrs
-  private_subnet_cidrs = var.private_subnet_cidrs
-  enable_nat_gateway   = var.enable_nat_gateway
-  single_nat_gateway   = var.single_nat_gateway
-  tags                 = local.common_tags
+  name_prefix              = local.name_prefix
+  vpc_cidr                 = var.vpc_cidr
+  availability_zones       = var.availability_zones
+  public_subnet_cidrs      = var.public_subnet_cidrs
+  private_subnet_cidrs     = var.private_subnet_cidrs
+  enable_nat_gateway       = var.enable_nat_gateway
+  single_nat_gateway       = var.single_nat_gateway
+  enable_flow_logs         = local.enable_flow_logs
+  flow_logs_retention_days = var.flow_logs_retention_days
+  tags                     = local.common_tags
 }
 
 module "alb_security_group" {

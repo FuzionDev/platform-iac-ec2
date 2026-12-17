@@ -41,3 +41,15 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "enable_flow_logs" {
+  description = "Whether to send VPC flow logs to CloudWatch Logs."
+  type        = bool
+  default     = false
+}
+
+variable "flow_logs_retention_days" {
+  description = "Days to keep VPC flow logs in CloudWatch."
+  type        = number
+  default     = 30
+}

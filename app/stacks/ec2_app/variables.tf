@@ -183,3 +183,15 @@ variable "route53" {
     enabled = false
   }
 }
+
+variable "enable_flow_logs" {
+  description = "Send VPC flow logs to CloudWatch Logs. Null means on in prod, off elsewhere."
+  type        = bool
+  default     = null
+}
+
+variable "flow_logs_retention_days" {
+  description = "Days to keep VPC flow logs in CloudWatch."
+  type        = number
+  default     = 30
+}
