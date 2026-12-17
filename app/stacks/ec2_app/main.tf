@@ -47,6 +47,7 @@ module "instance" {
   app_port                 = var.app_port
   user_data                = var.user_data
   root_volume_size         = var.root_volume_size
+  enable_ssm               = var.enable_ssm
   vpc_id                   = module.network.vpc_id
   alb_security_group_id    = module.alb_security_group.security_group_id
   tags                     = local.common_tags

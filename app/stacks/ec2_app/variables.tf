@@ -135,6 +135,12 @@ variable "root_volume_size" {
   default     = 30
 }
 
+variable "enable_ssm" {
+  description = "Whether the instance can be reached through AWS Systems Manager Session Manager."
+  type        = bool
+  default     = true
+}
+
 variable "certificate_arn" {
   description = "ACM certificate ARN for HTTPS. Leave null to create only HTTP."
   type        = string

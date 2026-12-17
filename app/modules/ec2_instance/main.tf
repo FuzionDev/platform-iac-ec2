@@ -67,6 +67,13 @@ resource "aws_instance" "this" {
   key_name                    = local.instance_key_name
   associate_public_ip_address = var.subnet_tier == "public" ? var.associate_public_ip : false
   user_data                   = var.user_data
+  iam_instance_profile        = var.enable_ssm ? aws_iam_instance_profile.this[0].name : null
+
+  metadata_options {
+    http_endpoint               = "enabled"
+    http_tokens                 = "required"
+    http_put_response_hop_limit = 2
+  }
 
   root_block_device {
     volume_size = var.root_volume_size
@@ -88,4 +95,38 @@ resource "aws_eip" "this" {
   tags = merge(var.tags, {
     Name = "${var.name_prefix}-eip"
   })
+}
+
+# Lets you open a shell with `aws ssm start-session` instead of opening port 22.
+resource "aws_iam_role" "this" {
+  count = var.enable_ssm ? 1 : 0
+
+  name = "${var.name_prefix}-instance-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Service = "ec2.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+    }]
+  })
+
+  tags = var.tags
+}
+
+resource "aws_iam_role_policy_attachment" "ssm" {
+  count = var.enable_ssm ? 1 : 0
+
+  role       = aws_iam_role.this[0].name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+}
+
+resource "aws_iam_instance_profile" "this" {
+  count = var.enable_ssm ? 1 : 0
+
+  name = "${var.name_prefix}-instance-profile"
+  role = aws_iam_role.this[0].name
+
+  tags = var.tags
 }

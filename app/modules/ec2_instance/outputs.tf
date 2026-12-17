@@ -32,3 +32,8 @@ output "ssh_command" {
   description = "SSH command when a public IP and key name are available."
   value       = local.instance_key_name == null || local.public_ip == "" ? null : "ssh -i <path-to-private-key> ubuntu@${local.public_ip}"
 }
+
+output "ssm_command" {
+  description = "Command to open a shell through SSM Session Manager when enabled."
+  value       = var.enable_ssm ? "aws ssm start-session --target ${aws_instance.this.id}" : null
+}

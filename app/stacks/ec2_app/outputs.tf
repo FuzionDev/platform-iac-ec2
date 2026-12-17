@@ -53,6 +53,11 @@ output "ssh_key_name" {
   value       = module.instance.ssh_key_name
 }
 
+output "ssm_command" {
+  description = "Command to open a shell through SSM Session Manager when enabled."
+  value       = module.instance.ssm_command
+}
+
 output "ssh_command" {
   description = "SSH command when a public IP and key name are available."
   value       = module.instance.ssh_command

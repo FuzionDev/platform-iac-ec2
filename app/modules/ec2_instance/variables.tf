@@ -73,6 +73,12 @@ variable "root_volume_size" {
   type        = number
 }
 
+variable "enable_ssm" {
+  description = "Whether to attach an instance profile that allows AWS Systems Manager Session Manager access."
+  type        = bool
+  default     = true
+}
+
 variable "vpc_id" {
   description = "VPC ID."
   type        = string
