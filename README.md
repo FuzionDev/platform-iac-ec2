@@ -2,6 +2,8 @@
 
 Terraspace/Terraform infrastructure for a generalized AWS EC2 Ubuntu application deployment.
 
+Prefer plain Terraform without Ruby? See [platform-iac-ec2-terraform](https://github.com/FuzionDev/platform-iac-ec2-terraform), the same stack driven by `terraform` and a Makefile.
+
 ## What This Provides
 
 The `ec2_app` stack provisions:
