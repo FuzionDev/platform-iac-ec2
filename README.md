@@ -13,14 +13,16 @@ The `ec2_app` stack provisions:
 - Ubuntu EC2 instance security group.
 - Optional SSH key pair creation.
 - Optional SSH ingress from explicit CIDR blocks.
-- Ubuntu EC2 instance with user-data bootstrap.
+- Ubuntu EC2 instance with user-data bootstrap, an encrypted gp3 root volume and IMDSv2 required.
+- Instance profile for AWS Systems Manager Session Manager, so shell access does not need port 22.
 - Optional Elastic IP.
 - Instance target group and target attachment.
-- Shared ALB with HTTP and optional HTTPS listener.
+- Shared ALB with HTTP and optional HTTPS listener, dropping requests with invalid headers.
+- Prod defaults: instance termination protection, detailed monitoring and ALB deletion protection are on when `TS_ENV=prod`.
 - Optional Route53 alias record.
 - Connection and ALB outputs.
 
-Use this branch when you want one VM-style application host bootstrapped by a bash script.
+Use this template when you want one VM-style application host bootstrapped by a bash script.
 
 ## Layout
 
@@ -53,7 +55,13 @@ TS_ENV=dev terraspace up ec2_app
 
 The EC2 stack accepts a `user_data` bash script. The starter tfvars installs Nginx and writes a simple health page.
 
-To enable SSH, provide a key and restrict ingress:
+With `enable_ssm = true` (the default) the instance gets an instance profile for Session Manager, and the `ssm_command` output gives the command:
+
+```bash
+aws ssm start-session --target <instance-id>
+```
+
+To use SSH instead, provide a key and restrict ingress:
 
 ```hcl
 ssh_key_name      = "platform-dev"
@@ -71,11 +79,27 @@ route53 = {
 }
 ```
 
-Outputs include `alb_dns_name`, `route53_record`, `instance_public_ip`, `elastic_ip`, `ssh_key_name`, and `ssh_command`.
+Outputs include `alb_dns_name`, `route53_record`, `instance_public_ip`, `elastic_ip`, `ssh_key_name`, `ssh_command` and `ssm_command`.
+
+## Prod defaults
+
+These settings default to `null`, which means on in `prod` and off everywhere else. Set them in tfvars to override:
+
+```hcl
+termination_protection  = true   # block terminating the instance through the API
+detailed_monitoring     = true   # one-minute CloudWatch metrics
+alb_deletion_protection = true   # block deleting the load balancer
+```
+
+To destroy a prod environment, set them to `false` and apply first.
+
+## CI
+
+`.github/workflows/ec2-platform.yml` runs `terraform fmt -check` and a Terraspace build for dev and prod on every pull request. Plan and apply run on manual dispatch through a GitHub OIDC role: set the repository variable `AWS_ROLE_TO_ASSUME` (and optionally `AWS_REGION`), and add required reviewers to the `prod` environment.
 
 ## Validation
 
 ```bash
-terraform fmt -recursive
-TS_ENV=dev terraspace build ec2_app
+terraform fmt -check -recursive app config
+TS_ENV=dev TS_VERSION_CHECK=0 bundle exec terraspace build ec2_app
 ```
