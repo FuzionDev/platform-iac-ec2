@@ -3,6 +3,7 @@ resource "aws_lb" "this" {
   internal                   = false
   load_balancer_type         = "application"
   drop_invalid_header_fields = true
+  enable_deletion_protection = var.deletion_protection
   security_groups            = [var.security_group_id]
   subnets                    = var.public_subnet_ids
 

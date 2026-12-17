@@ -79,6 +79,18 @@ variable "enable_ssm" {
   default     = true
 }
 
+variable "termination_protection" {
+  description = "Whether to block instance termination through the API."
+  type        = bool
+  default     = false
+}
+
+variable "detailed_monitoring" {
+  description = "Whether to enable one-minute CloudWatch metrics for the instance."
+  type        = bool
+  default     = false
+}
+
 variable "vpc_id" {
   description = "VPC ID."
   type        = string

@@ -7,6 +7,13 @@ locals {
   })
 
   instance_subnet_ids = var.instance_subnet_tier == "private" ? module.network.private_subnet_ids : module.network.public_subnet_ids
+
+  is_prod = var.environment == "prod"
+
+  # Safe defaults in prod, easy-to-destroy ones elsewhere; explicit values in tfvars always win.
+  termination_protection  = coalesce(var.termination_protection, local.is_prod)
+  detailed_monitoring     = coalesce(var.detailed_monitoring, local.is_prod)
+  alb_deletion_protection = coalesce(var.alb_deletion_protection, local.is_prod)
 }
 
 module "network" {
@@ -48,6 +55,8 @@ module "instance" {
   user_data                = var.user_data
   root_volume_size         = var.root_volume_size
   enable_ssm               = var.enable_ssm
+  termination_protection   = local.termination_protection
+  detailed_monitoring      = local.detailed_monitoring
   vpc_id                   = module.network.vpc_id
   alb_security_group_id    = module.alb_security_group.security_group_id
   tags                     = local.common_tags
@@ -73,6 +82,7 @@ module "alb" {
   target_group_arn       = module.target_group.target_group_arn
   certificate_arn        = var.certificate_arn
   http_redirect_to_https = var.http_redirect_to_https
+  deletion_protection    = local.alb_deletion_protection
   tags                   = local.common_tags
 }
 

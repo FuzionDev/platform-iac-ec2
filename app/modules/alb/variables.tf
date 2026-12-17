@@ -30,6 +30,12 @@ variable "http_redirect_to_https" {
   default     = true
 }
 
+variable "deletion_protection" {
+  description = "Whether to block deleting the load balancer through the API."
+  type        = bool
+  default     = false
+}
+
 variable "tags" {
   description = "Tags applied to supported resources."
   type        = map(string)

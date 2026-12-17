@@ -68,6 +68,8 @@ resource "aws_instance" "this" {
   associate_public_ip_address = var.subnet_tier == "public" ? var.associate_public_ip : false
   user_data                   = var.user_data
   iam_instance_profile        = var.enable_ssm ? aws_iam_instance_profile.this[0].name : null
+  disable_api_termination     = var.termination_protection
+  monitoring                  = var.detailed_monitoring
 
   metadata_options {
     http_endpoint               = "enabled"

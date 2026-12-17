@@ -141,6 +141,24 @@ variable "enable_ssm" {
   default     = true
 }
 
+variable "termination_protection" {
+  description = "Block instance termination through the API. Null means on in prod, off elsewhere."
+  type        = bool
+  default     = null
+}
+
+variable "detailed_monitoring" {
+  description = "One-minute CloudWatch metrics for the instance. Null means on in prod, off elsewhere."
+  type        = bool
+  default     = null
+}
+
+variable "alb_deletion_protection" {
+  description = "Block deleting the load balancer through the API. Null means on in prod, off elsewhere."
+  type        = bool
+  default     = null
+}
+
 variable "certificate_arn" {
   description = "ACM certificate ARN for HTTPS. Leave null to create only HTTP."
   type        = string
